@@ -124,6 +124,9 @@ struct AdvertPath {
 class HomeScreen : public UIScreen {
   enum HomePage {
     FIRST,
+#ifdef UI_SHOW_CLOCK
+    CLOCK,
+#endif
     RECENT,
     RADIO,
 #ifdef BLE_PIN_CODE
@@ -449,6 +452,20 @@ public:
           }
         }
       }
+#ifdef UI_SHOW_CLOCK
+    } else if (_page == HomePage::CLOCK) {
+      if (_node_prefs->ui_show_clock) {
+        display.setTextSize(3);
+        uint32_t now = _rtc->getCurrentTime();
+        now += (int32_t)(_node_prefs->tz_offset * 3600);
+        DateTime dt (now);
+        sprintf(tmp, "%02d:%02d", dt.hour(), dt.minute());
+        display.drawTextCentered(display.width() / 2, 24, tmp);
+        display.setTextSize(1);
+        sprintf(tmp, "%02d/%02d/%d", dt.day(), dt.month(), dt.year());
+        display.drawTextCentered(display.width() / 2, 52, tmp);
+      }
+#endif
     } else if (_page == HomePage::RECENT) {
       display.setColor(UIColor::primary_txt);
       int y = 20;
