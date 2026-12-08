@@ -1,5 +1,9 @@
 #include "SSD1306Display.h"
 
+#ifdef CYRILLIC_SUPPORT
+  #include "glcdfont6x8.h"
+#endif
+
 bool SSD1306Display::i2c_probe(TwoWire& wire, uint8_t addr) {
   wire.beginTransmission(addr);
   uint8_t error = wire.endTransmission();
@@ -63,12 +67,20 @@ void SSD1306Display::clear() {
 void SSD1306Display::startFrame(ColorVal bkg) {
   display.clearDisplay();  // TODO: apply 'bkg'
   _color = SSD1306_WHITE;
+#ifdef CYRILLIC_SUPPORT
+  display.setFont(&glcdfont6x8);
+#endif
   display.setTextColor(_color);
   display.setTextSize(1);
+#ifndef CYRILLIC_SUPPORT
   display.cp437(true);         // Use full 256 char 'Code Page 437' font
+#endif
 }
 
 void SSD1306Display::setTextSize(int sz) {
+#ifdef CYRILLIC_SUPPORT
+  _font_size = sz;
+#endif
   display.setTextSize(sz);
 }
 
@@ -78,7 +90,12 @@ void SSD1306Display::setColor(ColorVal c) {
 }
 
 void SSD1306Display::setCursor(int x, int y) {
+#ifdef CYRILLIC_SUPPORT
+  _cursor_y_raw = y;
+  display.setCursor(x, y + (_font_size * 7));
+#else
   display.setCursor(x, y);
+#endif
 }
 
 void SSD1306Display::print(const char* str) {
