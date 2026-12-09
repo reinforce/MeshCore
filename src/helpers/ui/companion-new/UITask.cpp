@@ -845,9 +845,9 @@ public:
     auto p = &unread[head];
     p->timestamp = _rtc->getCurrentTime();
     if (path_count == 0xFF) {
-      snprintf(p->origin, sizeof(p->origin), "(D) %s:", from_name);
+      snprintf(p->origin, sizeof(p->origin), "(D)%s", from_name);
     } else {
-      snprintf(p->origin, sizeof(p->origin), "(%d) %s:", (uint32_t) path_count, from_name);
+      snprintf(p->origin, sizeof(p->origin), "[%d]%s", (uint32_t) path_count, from_name);
     }
     StrHelper::strncpy(p->msg, msg, sizeof(p->msg));
   }
@@ -857,7 +857,7 @@ public:
     display.setCursor(0, 0);
     display.setTextSize(1);
     display.setColor(UIColor::corp_blue);
-    sprintf(tmp, "Unread: %d", num_unread);
+    sprintf(tmp, "#%d", num_unread);
     display.print(tmp);
 
     auto p = &unread[head];
@@ -875,13 +875,13 @@ public:
 
     display.drawRect(0, 11, display.width(), 1);  // horiz line
 
-    display.setCursor(0, 14);
+    display.setCursor(26, 0);
     display.setColor(UIColor::secondary_txt);
     char filtered_origin[sizeof(p->origin)];
     display.translateUTF8ToBlocks(filtered_origin, p->origin, sizeof(filtered_origin));
     display.print(filtered_origin);
 
-    display.setCursor(0, 25);
+    display.setCursor(0, 14);
     display.setColor(UIColor::primary_txt);
     char filtered_msg[sizeof(p->msg)];
     display.translateUTF8ToBlocks(filtered_msg, p->msg, sizeof(filtered_msg));
